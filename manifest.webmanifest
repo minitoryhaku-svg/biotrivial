@@ -1,0 +1,50 @@
+{
+  "id": "/biotrivial/",
+  "name": "БиоТривиал — тесты по биологии в медвуз",
+  "short_name": "БиоТривиал",
+  "description": "Тренажёр по биологии для поступающих в мединститут, ОГЭ и ЕГЭ: ботаника, зоология, анатомия, молекулярная и общая биология с разбором ошибок.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "dir": "ltr",
+  "lang": "ru",
+  "background_color": "#f6f5f1",
+  "theme_color": "#167243",
+  "categories": ["education"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Исправить ошибки",
+      "short_name": "Ошибки",
+      "url": "./index.html?tab=mistakes",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Все темы и термины",
+      "short_name": "Справочник",
+      "url": "./index.html?tab=reference",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
