@@ -8,11 +8,18 @@
 
   const STORAGE_KEY = 'bio_trivial_state_v1';
   const APP_URL = 'https://minitoryhaku-svg.github.io/biotrivial/';
+  const DIFFICULTY_LABELS = {
+    all: 'Все уровни',
+    easy: 'Лёгкий',
+    medium: 'Средний',
+    hard: 'Высший'
+  };
 
   let store = loadStore();
 
   let activeTab = 'train';
   let selectedSection = 'anatomy'; // default popular medical-exam section
+  let selectedDifficulty = 'all';  // 'all' | 'easy' | 'medium' | 'hard'
   let selectedSubtopic = 'all';
   let selectedMode = 'c2t';        // 'c2t' (clue -> term) | 't2c' (term -> clue) | 'mixed'
   let selectedLength = '10';       // '10' | '20' | 'all'
@@ -32,6 +39,7 @@
   };
 
   let refFilterSection = 'all';
+  let refFilterDifficulty = 'all';
   let refFilterTopic = 'all';
   let refSearchQuery = '';
   let refHideAnswers = false;
@@ -285,7 +293,10 @@
     grid.innerHTML = '';
 
     list.forEach((sec) => {
-      const items = sec.id === 'all' ? TERMS : TERMS.filter((t) => t.section === sec.id);
+      let items = sec.id === 'all' ? TERMS : TERMS.filter((t) => t.section === sec.id);
+      if (selectedDifficulty !== 'all') {
+        items = items.filter((t) => (t.difficulty || 'medium') === selectedDifficulty);
+      }
       const done = items.filter((t) => store.mastered[t.id]).length;
       const pct = items.length ? Math.round((done / items.length) * 100) : 0;
       const tier = done > 0 ? getPctTier(pct) : '';
@@ -293,9 +304,10 @@
       const card = document.createElement('button');
       card.type = 'button';
       card.className = `level-card${selectedSection === sec.id ? ' selected' : ''}${sec.id === 'all' ? ' is-wide' : ''}`;
+      const titleText = sec.id === 'all' ? `Все разделы (${items.length})` : sec.title;
       card.innerHTML = `
         <div class="level-card-top">
-          <span class="level-card-title">${escapeHtml(sec.title)}</span>
+          <span class="level-card-title">${escapeHtml(titleText)}</span>
           <span class="level-radio" aria-hidden="true"></span>
         </div>
         <div class="level-card-desc">${escapeHtml(sec.description)}</div>
@@ -324,8 +336,14 @@
       return;
     }
 
-    const sectionItems = TERMS.filter((t) => t.section === selectedSection);
+    let sectionItems = TERMS.filter((t) => t.section === selectedSection);
+    if (selectedDifficulty !== 'all') {
+      sectionItems = sectionItems.filter((t) => (t.difficulty || 'medium') === selectedDifficulty);
+    }
     const topics = Array.from(new Set(sectionItems.map((t) => t.topic)));
+    if (selectedSubtopic !== 'all' && !topics.includes(selectedSubtopic)) {
+      selectedSubtopic = 'all';
+    }
     if (topics.length <= 1) {
       block.classList.add('hidden');
       return;
@@ -356,6 +374,9 @@
     let pool = selectedSection === 'all'
       ? TERMS.slice()
       : TERMS.filter((t) => t.section === selectedSection);
+    if (selectedDifficulty !== 'all') {
+      pool = pool.filter((t) => (t.difficulty || 'medium') === selectedDifficulty);
+    }
     if (selectedSection !== 'all' && selectedSubtopic !== 'all') {
       pool = pool.filter((t) => t.topic === selectedSubtopic);
     }
@@ -363,6 +384,7 @@
   }
 
   function startStandardQuiz() {
+    $('anticheat-banner').classList.add('hidden');
     const pool = getActivePool();
     const withErr = shuffle(pool.filter((t) => store.mistakes[t.id]));
     const unmastered = shuffle(pool.filter((t) => !store.mistakes[t.id] && !store.mastered[t.id]));
@@ -393,6 +415,7 @@
 
   function startCustomListQuiz(itemsList, labelText) {
     if (!itemsList || itemsList.length === 0) return;
+    $('anticheat-banner').classList.add('hidden');
     quiz = {
       active: true,
       isFixMode: false,
@@ -460,13 +483,16 @@
     const { item, direction, previousWrongId } = entry;
     const total = quiz.queue.length;
 
-    const pillText = quiz.isFixMode
+    const basePill = quiz.isFixMode
       ? 'Исправление ошибок'
       : quiz.customLabel
         ? quiz.customLabel
         : selectedSection === 'all'
           ? 'Все разделы'
           : (SECTIONS[selectedSection]?.shortTitle || 'Тест');
+    const pillText = (!quiz.isFixMode && !quiz.customLabel && selectedDifficulty !== 'all')
+      ? `${basePill} · ${DIFFICULTY_LABELS[selectedDifficulty]}`
+      : basePill;
 
     $('quiz-mode-pill').textContent = pillText;
     $('quiz-progress-text').textContent = `${quiz.index + 1} / ${total}`;
@@ -489,11 +515,11 @@
     $('prompt-category').textContent = item.topic;
     if (direction === 'c2t') {
       promptCard.classList.remove('is-term-prompt');
-      $('prompt-subtitle').textContent = 'Выберите термин';
+      $('prompt-subtitle').textContent = 'К какому понятию это относится?';
       $('prompt-value').innerHTML = formatBioText(item.clue);
     } else {
       promptCard.classList.add('is-term-prompt');
-      $('prompt-subtitle').textContent = 'Выберите верное описание';
+      $('prompt-subtitle').textContent = 'Что верно для этого понятия?';
       $('prompt-value').textContent = item.term;
     }
 
@@ -658,6 +684,8 @@
 
     if (quiz.isFixMode) {
       $('result-message').textContent = 'Все ошибки из этого списка разобраны и закреплены.';
+    } else if (pct >= 95) {
+      $('result-message').textContent = 'Блестящий результат — уровень полного владения программой.';
     } else if (pct >= 85) {
       $('result-message').textContent = 'Сильный результат — высокий уровень готовности к вступительному экзамену.';
     } else if (pct >= 60) {
@@ -777,6 +805,24 @@
     });
   }
 
+  function renderDifficultyChips() {
+    const container = $('ref-diff-filters');
+    if (!container) return;
+    container.innerHTML = '';
+    ['all', 'easy', 'medium', 'hard'].forEach((diff) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `chip${refFilterDifficulty === diff ? ' active' : ''}`;
+      btn.textContent = DIFFICULTY_LABELS[diff];
+      btn.addEventListener('click', () => {
+        refFilterDifficulty = diff;
+        renderDifficultyChips();
+        renderReference();
+      });
+      container.appendChild(btn);
+    });
+  }
+
   function renderTopicChips() {
     const container = $('ref-topic-filters');
     container.innerHTML = '';
@@ -800,6 +846,7 @@
     const q = refSearchQuery.trim().toLowerCase();
     const filtered = TERMS.filter((t) => {
       if (refFilterSection !== 'all' && t.section !== refFilterSection) return false;
+      if (refFilterDifficulty !== 'all' && (t.difficulty || 'medium') !== refFilterDifficulty) return false;
       if (refFilterTopic !== 'all' && t.topic !== refFilterTopic) return false;
       if (!q) return true;
       return `${t.term} ${t.clue} ${t.note} ${t.topic}`.toLowerCase().includes(q);
@@ -832,10 +879,13 @@
       else if (store.mastered[item.id]) statusHtml = '<span class="ref-status is-done">Изучено</span>';
       else statusHtml = `<span class="ref-status">${escapeHtml(item.topic)}</span>`;
 
+      const diffKey = item.difficulty || 'medium';
+      const diffHtml = `<span class="ref-diff is-${diffKey}">${DIFFICULTY_LABELS[diffKey]}</span>`;
+
       card.innerHTML = `
         <div class="ref-card-top">
           <div class="ref-title">${escapeHtml(item.term)}</div>
-          ${statusHtml}
+          <div class="ref-meta-right">${diffHtml}${statusHtml}</div>
         </div>
         <div class="ref-clue ref-secret">${formatBioText(item.clue)}</div>
         <div class="ref-note ref-secret">${formatBioText(item.note)}</div>
@@ -893,7 +943,15 @@
   // ==================== PWA & EVENTS ====================
   function setupPWA() {
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      let reloadedForSw = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (reloadedForSw) return;
+        reloadedForSw = true;
+        location.reload();
+      });
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+        reg.update().catch(() => {});
+      }).catch(() => {});
     }
 
     window.addEventListener('beforeinstallprompt', (e) => {
@@ -929,6 +987,14 @@
       btn.addEventListener('click', () => {
         if (btn.dataset.tab !== 'train') quiz.active = false;
         switchTab(btn.dataset.tab);
+      });
+    });
+
+    $('difficulty-group').querySelectorAll('.seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedDifficulty = btn.dataset.difficulty;
+        $('difficulty-group').querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        renderSetup();
       });
     });
 
@@ -1013,6 +1079,29 @@
     $('reset-progress-btn').addEventListener('click', handleReset);
     $('reset-progress-modal-btn').addEventListener('click', handleReset);
 
+    // Anti-cheat: annul and reset active test immediately when user leaves app / switches tab
+    function annulActiveQuiz() {
+      if (!quiz.active || quiz.isFixMode) return;
+      quiz.active = false;
+      quiz.queue = [];
+      quiz.index = 0;
+      quiz.correct = 0;
+      quiz.streak = 0;
+      quiz.answered = false;
+      quiz.roundMistakes = [];
+      showTrainSubView('setup');
+      renderSetup();
+      $('anticheat-banner').classList.remove('hidden');
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        annulActiveQuiz();
+      }
+    });
+
+    window.addEventListener('pagehide', annulActiveQuiz);
+
     document.addEventListener('keydown', (e) => {
       if (!quiz.active || activeTab !== 'train') return;
       if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
@@ -1031,6 +1120,7 @@
   bindEvents();
   setupPWA();
   renderSectionChips();
+  renderDifficultyChips();
   renderTopicChips();
   renderSetup();
 

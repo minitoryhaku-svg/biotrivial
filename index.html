@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="БиоТривиал" />
-  <meta name="description" content="Тренажёр по биологии для поступающих в мединститут, ОГЭ и ЕГЭ: ботаника, зоология, анатомия, молекулярная и общая биология." />
+  <meta name="description" content="Тренажёр по биологии для поступающих в мединститут: ботаника, зоология, анатомия, молекулярная и общая биология." />
   <title>БиоТривиал — тесты по биологии в медвуз</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
@@ -41,7 +41,7 @@
           </button>
           <button class="nav-btn" data-tab="reference" type="button">
             <span>Все темы</span>
-            <span id="nav-all-badge-desktop" class="nav-count">163</span>
+            <span id="nav-all-badge-desktop" class="nav-count">364</span>
           </button>
         </nav>
 
@@ -79,7 +79,7 @@
           <div class="setup-header">
             <div>
               <h1 class="page-title">Подготовка по биологии</h1>
-              <p class="page-lead desktop-only">Все разделы для поступления в медвуз, ОГЭ и ЕГЭ — с выбором подтем и процентной оценкой.</p>
+              <p class="page-lead desktop-only">Все разделы для поступления в мединститут — с выбором подтем и процентной оценкой.</p>
             </div>
             <div class="mastery-chip">
               <span class="mastery-label">Освоено</span>
@@ -87,10 +87,27 @@
             </div>
           </div>
 
+          <!-- Anti-cheat annulment notice -->
+          <div id="anticheat-banner" class="anticheat-banner hidden" role="alert">
+            <div class="anticheat-title">Тест аннулирован</div>
+            <div class="anticheat-body">Зафиксирован выход из приложения во время прохождения. Чтобы исключить списывание, попытка сброшена — начните тест заново.</div>
+          </div>
+
           <!-- Section Selection -->
           <div class="block">
             <div class="block-label">Раздел биологии</div>
             <div id="section-grid" class="level-grid"></div>
+          </div>
+
+          <!-- Difficulty Filter -->
+          <div class="block">
+            <div class="block-label">Уровень сложности</div>
+            <div id="difficulty-group" class="segmented segmented-4">
+              <button type="button" class="seg-btn active" data-difficulty="all">Все</button>
+              <button type="button" class="seg-btn" data-difficulty="easy">Лёгкий</button>
+              <button type="button" class="seg-btn" data-difficulty="medium">Средний</button>
+              <button type="button" class="seg-btn" data-difficulty="hard">Высший</button>
+            </div>
           </div>
 
           <!-- Subtopic Filter Row -->
@@ -135,6 +152,26 @@
               Исправить ошибки (<span id="quick-mistakes-count">0</span>)
             </button>
           </div>
+
+          <!-- Cross-promo: Other Apps -->
+          <a class="cross-promo-card fx-nudge fx-sink" href="https://minitoryhaku-svg.github.io/chimtrivial/" target="_blank" rel="noopener noreferrer">
+            <span class="cross-promo-ico is-chem" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 3h6"/>
+                <path d="M10 3v6.5L5.2 18a2 2 0 0 0 1.7 3h10.2a2 2 0 0 0 1.7-3L14 9.5V3"/>
+                <path d="M7.5 15h9"/>
+              </svg>
+            </span>
+            <span class="cross-promo-body">
+              <span class="cross-promo-eyebrow">Другие наши приложения</span>
+              <span class="cross-promo-title">ХимТривиал — тренажёр формул</span>
+              <span class="cross-promo-desc">Хочешь повторить тривиальные названия по химии? Добро пожаловать!</span>
+            </span>
+            <svg class="cross-promo-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"/>
+              <path d="m13 6 6 6-6 6"/>
+            </svg>
+          </a>
         </div>
 
         <!-- Quiz Screen -->
@@ -152,6 +189,11 @@
               <span id="quiz-mode-pill" class="meta-tag">Анатомия</span>
               <span class="meta-sep" aria-hidden="true">·</span>
               <span id="quiz-progress-text" class="meta-num">1 / 10</span>
+              <span class="meta-shield" title="Выход из приложения аннулирует тест">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+              </span>
               <span id="quiz-streak-wrap" class="meta-streak hidden" title="Серия верных ответов">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M13.5 2.3c.4 3.1-1.3 5-2.6 6.4-.8.9-1.4 1.6-1.4 2.8 0 1 .7 1.8 1.6 1.9 1 .1 1.8-.6 2-1.6.1-.6.8-.9 1.3-.5 2 1.6 3.1 4 3.1 6.4 0 3.5-2.7 6.3-6 6.3s-6-2.8-6-6.3c0-3.4 2-6.2 4.3-8.6 1.5-1.6 3-3.5 2.9-6.2 0-.6.7-.9.8-.6z"/>
@@ -303,7 +345,7 @@
               <h1 class="page-title">Все темы</h1>
               <p class="page-lead">Полный справочник по ботанике, зоологии, анатомии, 10 и 11 классам для быстрого повторения.</p>
             </div>
-            <span id="ref-count" class="mastery-chip">163 темы</span>
+            <span id="ref-count" class="mastery-chip">364 темы</span>
           </div>
 
           <div class="ref-toolbar">
@@ -332,6 +374,10 @@
 
             <div class="filter-scroller">
               <div id="ref-section-filters" class="chip-row"></div>
+            </div>
+
+            <div class="filter-scroller">
+              <div id="ref-diff-filters" class="chip-row"></div>
             </div>
 
             <div class="filter-scroller">
@@ -430,7 +476,7 @@
         </button>
       </div>
       <div class="modal-body stack-sm">
-        <p class="muted-note">БиоТривиал — бесплатный офлайн-тренажёр по биологии для поступающих в мединститут, ОГЭ и ЕГЭ.</p>
+        <p class="muted-note">БиоТривиал — бесплатный офлайн-тренажёр по биологии для поступающих в мединститут и ежедневных тренировок по всем разделам.</p>
         <p class="muted-note">По вопросам новых тем, предложений и сотрудничества:</p>
         <div class="contact-links">
           <a class="btn btn-primary fx-sink contact-link-btn" href="https://t.me/Skullber1" target="_blank" rel="noopener noreferrer">
@@ -447,6 +493,10 @@
             </svg>
             <span>minitoryhaku@gmail.com</span>
           </a>
+        </div>
+        <div class="guide-box">
+          <strong>Другие наши приложения</strong>
+          <p>Готовишься ещё и к химии? Открой <a class="footer-link" href="https://minitoryhaku-svg.github.io/chimtrivial/" target="_blank" rel="noopener noreferrer">ХимТривиал</a> — тренажёр тривиальных названий химических формул.</p>
         </div>
         <div class="modal-footer-row">
           <span class="muted-note">Прогресс хранится на устройстве</span>
