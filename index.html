@@ -2,18 +2,21 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';" />
+  <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#121316" media="(prefers-color-scheme: dark)" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="БиоТривиал" />
   <meta name="description" content="Тренажёр по биологии для поступающих в мединститут: ботаника, зоология, анатомия, молекулярная и общая биология." />
   <title>БиоТривиал — тесты по биологии в медвуз</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
-  <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
   <link rel="stylesheet" href="./fonts/fonts.css" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
@@ -41,7 +44,7 @@
           </button>
           <button class="nav-btn" data-tab="reference" type="button">
             <span>Все темы</span>
-            <span id="nav-all-badge-desktop" class="nav-count">364</span>
+            <span id="nav-all-badge-desktop" class="nav-count">500</span>
           </button>
         </nav>
 
@@ -216,9 +219,7 @@
           <!-- Prompt Card -->
           <div id="prompt-card" class="prompt-card">
             <div class="prompt-eyebrow">
-              <span id="prompt-category">Подвиды тканей</span>
-              <span class="meta-sep" aria-hidden="true">·</span>
-              <span id="prompt-subtitle">Выберите термин</span>
+              <span id="prompt-subtitle">К какому понятию это относится?</span>
             </div>
             <div id="prompt-value" class="prompt-value"></div>
           </div>
@@ -345,7 +346,7 @@
               <h1 class="page-title">Все темы</h1>
               <p class="page-lead">Полный справочник по ботанике, зоологии, анатомии, 10 и 11 классам для быстрого повторения.</p>
             </div>
-            <span id="ref-count" class="mastery-chip">364 темы</span>
+            <span id="ref-count" class="mastery-chip">500 тем</span>
           </div>
 
           <div class="ref-toolbar">
@@ -451,12 +452,16 @@
       <div class="modal-body stack-sm">
         <p class="muted-note">Приложение устанавливается прямо из браузера и работает без интернета.</p>
         <div class="guide-box">
-          <strong>Android (Chrome / Edge)</strong>
-          <p>Откройте меню браузера в правом верхнем углу и выберите «Установить приложение» или «Добавить на главный экран».</p>
+          <strong>iPhone / iPad (Safari — без антивирусов и App Store)</strong>
+          <p>Откройте сайт в <strong>Safari</strong>, нажмите кнопку «Поделиться» (квадрат со стрелкой вверх) и выберите <strong>«На экран „Домой“»</strong>.</p>
+        </div>
+        <div id="ios-inapp-tip" class="guide-box hidden">
+          <strong>Открыто внутри Telegram или Instagram?</strong>
+          <p>Во встроенном браузере кнопки установки нет — нажмите значок компаса Safari в углу экрана, чтобы открыть сайт в Safari и добавить на экран «Домой».</p>
         </div>
         <div class="guide-box">
-          <strong>iPhone (Safari)</strong>
-          <p>Нажмите «Поделиться» внизу экрана и выберите «На экран "Домой"».</p>
+          <strong>Android (Chrome / Edge — без предупреждений Play Защиты)</strong>
+          <p>Откройте меню браузера (три точки в углу) и выберите «Установить приложение» или «Добавить на главный экран».</p>
         </div>
         <button id="trigger-native-install" type="button" class="btn btn-primary fx-sink hidden">Установить сейчас</button>
       </div>

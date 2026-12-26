@@ -51,13 +51,30 @@
   function loadStore() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return defaultStore();
+      if (!raw || raw.length > 200000) return defaultStore();
       const parsed = JSON.parse(raw);
-      return {
-        theme: parsed.theme || 'system',
-        mastered: parsed.mastered || {},
-        mistakes: parsed.mistakes || {}
-      };
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return defaultStore();
+      const safeTheme = ['system', 'light', 'dark'].includes(parsed.theme) ? parsed.theme : 'system';
+      const mastered = {};
+      if (parsed.mastered && typeof parsed.mastered === 'object') {
+        for (const [k, v] of Object.entries(parsed.mastered)) {
+          if (v === true && BY_ID[k]) mastered[k] = true;
+        }
+      }
+      const mistakes = {};
+      if (parsed.mistakes && typeof parsed.mistakes === 'object') {
+        for (const [k, v] of Object.entries(parsed.mistakes)) {
+          if (BY_ID[k] && v && typeof v === 'object') {
+            mistakes[k] = {
+              wrongId: BY_ID[v.wrongId] ? v.wrongId : null,
+              direction: v.direction === 't2c' ? 't2c' : 'c2t',
+              count: Number.isFinite(v.count) ? Math.max(1, Math.min(999, Math.trunc(v.count))) : 1,
+              updatedAt: Number.isFinite(v.updatedAt) ? v.updatedAt : Date.now()
+            };
+          }
+        }
+      }
+      return { theme: safeTheme, mastered, mistakes };
     } catch {
       return defaultStore();
     }
@@ -512,7 +529,6 @@
     }
 
     const promptCard = $('prompt-card');
-    $('prompt-category').textContent = item.topic;
     if (direction === 'c2t') {
       promptCard.classList.remove('is-term-prompt');
       $('prompt-subtitle').textContent = 'К какому понятию это относится?';
@@ -960,7 +976,14 @@
       $('trigger-native-install').classList.remove('hidden');
     });
 
-    $('install-btn').addEventListener('click', () => $('install-modal').classList.remove('hidden'));
+    $('install-btn').addEventListener('click', () => {
+      const ua = navigator.userAgent || '';
+      const isIOS = /iPhone|iPad|iPod/i.test(ua);
+      const isInApp = /Telegram|Instagram|FBAN|FBAV|WhatsApp|CriOS/i.test(ua);
+      const tip = $('ios-inapp-tip');
+      if (tip) tip.classList.toggle('hidden', !(isIOS && isInApp));
+      $('install-modal').classList.remove('hidden');
+    });
     $('close-install-modal').addEventListener('click', () => $('install-modal').classList.add('hidden'));
     $('install-modal').addEventListener('click', (e) => { if (e.target === $('install-modal')) $('install-modal').classList.add('hidden'); });
 
@@ -1102,8 +1125,20 @@
 
     window.addEventListener('pagehide', annulActiveQuiz);
 
+    document.addEventListener('contextmenu', (e) => {
+      if (quiz.active) e.preventDefault();
+    });
+
+    document.addEventListener('copy', (e) => {
+      if (quiz.active) e.preventDefault();
+    });
+
     document.addEventListener('keydown', (e) => {
       if (!quiz.active || activeTab !== 'train') return;
+      if ((e.ctrlKey || e.metaKey) && ['c', 'u', 's', 'a'].includes(e.key.toLowerCase())) {
+        e.preventDefault();
+        return;
+      }
       if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
       if (!quiz.answered && ['1', '2', '3'].includes(e.key)) {
         const i = Number(e.key) - 1;
